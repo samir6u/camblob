@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blob Tracker Studio - Professional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0 25px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #8b5cf6, #38bdf8, transparent);
+            border-radius: 1px;
+        }
+        
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #8b5cf6, #38bdf8, #22d3ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 15px;
+            line-height: 1.6;
+        }
+        
+        .pro-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #10b981, #0ea5e9);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 12px;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4);
+            letter-spacing: 0.5px;
+        }
+        
+        .main-layout {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .preview-container {
+            flex: 1;
+            min-width: 0;
+            background: rgba(24, 36, 64, 0.92);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(94, 110, 141, 0.3);
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(56, 70, 95, 0.5);
+        }
+        
+        .preview-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .preview-title i {
+            color: #8b5cf6;
+            font-size: 1.7rem;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 10px 20px;
+            border-radius: 14px;
+            margin-top: 18px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+        
+        .blob-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+        
+        .blob-count i {
+            color: #8b5cf6;
+            font-size: 1.1rem;
+        }
+        
+        .fps-display {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .fps-display i {
+            color: #10b981;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* Will be updated by JS */
+            background: rgba(7, 17, 34, 0.95);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 4px 15px rgba(0, 0, 0, 0.4);
+            margin-top: 10px;
+            transition: padding-bottom 0.3s ease;
+        }
+        
+        #videoElement, #canvasElement {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+        
+        #canvasElement {
+            z-index: 2;
+        }
+        
+        .upload-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 15;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 16px;
+            border: 2px dashed rgba(94, 110, 141, 0.5);
+        }
+        
+        .upload-area:hover {
+            background: rgba(24, 36, 64, 0.98);
+            border-color: rgba(139, 92, 246, 0.7);
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 4.2rem;
+            background: linear-gradient(45deg, #8b5cf6, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .upload-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            text-align: center;
+            max-width: 85%;
+            line-height: 1.4;
+        }
+        
+        .upload-subtext {
+            color: #64748b;
+            font-size: 1.05rem;
+            text-align: center;
+            max-width: 75%;
+            margin-top: -3px;
+        }
+        
+        .browse-btn {
+            background: linear-gradient(to right, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 5px 18px rgba(99, 102, 241, 0.5);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .browse-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 22px rgba(99, 102, 241, 0.65);
+            background: linear-gradient(to right, #7c3aed, #a78bfa);
+        }
+        
+        .browse-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .controls-container {
+            width: 380px;
+            background: rgba(24, 36, 64, 0.92);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+            position: sticky;
+            top: 25px;
+            align-self: flex-start;
+            border: 1px solid rgba(94, 110, 141, 0.3);
+        }
+        
+        .controls-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .controls-container::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 10px;
+        }
+        
+        .controls-container::-webkit-scrollbar-thumb {
+            background: rgba(94, 110, 141, 0.6);
+            border-radius: 10px;
+        }
+        
+        .controls-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.8);
+        }
+        
+        .controls-header {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(94, 110, 141, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+        }
+        
+        .controls-header i {
+            color: #8b5cf6;
+            font-size: 1.8rem;
+        }
+        
+        .control-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(56, 70, 95, 0.45);
+        }
+        
+        .control-section:last-child {
+            border-bottom: none;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5e1;
+        }
+        
+        .section-title i {
+            color: #8b5cf6;
+            font-size: 1.35rem;
+        }
+        
+        .slider-group {
+            margin-bottom: 16px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-size: 0.98rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 7px;
+            -webkit-appearance: none;
+            background: rgba(56, 70, 95, 0.8);
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #8b5cf6, #38bdf8);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.7);
+            border: 2px solid white;
+        }
+        
+        .slider-value {
+            background: rgba(30, 41, 59, 0.85);
+            color: #8b5cf6;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 12px;
+            min-width: 45px;
+            text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+        }
+        
+        .color-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+        
+        .color-label {
+            flex: 1;
+            font-weight: 500;
+            font-size: 0.98rem;
+            color: #e2e8f0;
+        }
+        
+        .color-picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .color-preview {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        input[type="color"] {
+            width: 45px;
+            height: 45px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.25);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            margin: 8px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .checkbox-group:hover {
+            background: rgba(30, 41, 59, 0.6);
+        }
+        
+        .checkbox {
+            width: 21px;
+            height: 21px;
+            cursor: pointer;
+            accent-color: #8b5cf6;
+            border-radius: 5px;
+        }
+        
+        .shape-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .shape-option {
+            background: rgba(30, 41, 59, 0.8);
+            border: 2px solid rgba(94, 110, 141, 0.5);
+            border-radius: 14px;
+            padding: 13px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        
+        .shape-option:hover {
+            background: rgba(56, 70, 95, 0.85);
+            transform: translateY(-1px);
+            border-color: rgba(139, 92, 246, 0.7);
+        }
+        
+        .shape-option.active {
+            background: rgba(100, 70, 255, 0.15);
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .shape-option.active::after {
+            content: '✓';
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 1.15rem;
+        }
+        
+        .shape-preview {
+            width: 48px;
+            height: 48px;
+            margin: 6px auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: #8b5cf6;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 12px;
+            border: 1px solid rgba(94, 110, 141, 0.4);
+        }
+        
+        .text-input {
+            width: 100%;
+            padding: 11px 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(94, 110, 141, 0.5);
+            background: rgba(15, 23, 42, 0.85);
+            color: white;
+            font-size: 1.05rem;
+            margin: 12px 0 15px;
+            transition: all 0.25s ease;
+            font-weight: 500;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+            background: rgba(15, 23, 42, 0.95);
+        }
+        
+        .position-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 14px;
+        }
+        
+        .export-section {
+            background: rgba(24, 36, 64, 0.92);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .export-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12) 0%, transparent 50%);
+            z-index: 0;
+            border-radius: 20px;
+        }
+        
+        .export-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 18px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .export-title i {
+            color: #10b981;
+            font-size: 1.9rem;
+        }
+        
+        .export-desc {
+            color: #94a3b8;
+            margin-bottom: 25px;
+            line-height: 1.65;
+            font-size: 1.05rem;
+            position: relative;
+            z-index: 10;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .export-desc strong {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        
+        .export-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto 25px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .export-btn {
+            background: linear-gradient(to right, #10b981, #0ea5e9, #38bdf8);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 55px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.5), 0 0 25px rgba(56, 189, 248, 0.3);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+        
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(16, 185, 129, 0.65), 0 0 35px rgba(56, 189, 248, 0.4);
+        }
+        
+        .export-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .export-btn:disabled {
+            background: rgba(94, 110, 141, 0.7);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.85;
+        }
+        
+        .export-btn i {
+            font-size: 1.4rem;
+        }
+        
+        .export-btn.processing {
+            background: linear-gradient(to right, #64748b, #94a3b8);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(94, 110, 141, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(94, 110, 141, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(94, 110, 141, 0); }
+        }
+        
+        .progress-container {
+            height: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 5px;
+            margin: 20px 0 25px;
+            overflow: hidden;
+            border: 1px solid rgba(94, 110, 141, 0.4);
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #10b981, #0ea5e9, #38bdf8);
+            border-radius: 5px;
+            transition: width 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+            width: 100%;
+            text-align: center;
+            z-index: 5;
+        }
+        
+        .download-section {
+            margin-top: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .download-title {
+            color: #94a3b8;
+            font-size: 1.15rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        
+        .download-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 40px;
+            background: linear-gradient(to right, #10b981, #0ea5e9);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.15rem;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+            transition: all 0.25s;
+            border: none;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(10px);
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        
+        .download-link.visible {
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .download-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 25px rgba(16, 185, 129, 0.55);
+            background: linear-gradient(to right, #0ea5e9, #38bdf8);
+        }
+        
+        .download-link i {
+            font-size: 1.3rem;
+        }
+        
+        .instructions {
+            background: rgba(24, 36, 64, 0.92);
+            border-radius: 20px;
+            padding: 28px;
+            margin-top: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(94, 110, 141, 0.3);
+        }
+        
+        .instructions h3 {
+            font-size: 1.65rem;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(94, 110, 141, 0.4);
+        }
+        
+        .instructions h3 i {
+            color: #8b5cf6;
+            font-size: 1.7rem;
+        }
+        
+        .instructions ul {
+            padding-left: 26px;
+            line-height: 1.8;
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            margin-top: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .instructions li::before {
+            content: '✓';
+            color: #4ade80;
+            font-weight: bold;
+            position: absolute;
+            left: -24px;
+            font-size: 1.1rem;
+        }
+        
+        .instructions li strong {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        
+        .success-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #10b981, #0ea5e9);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-left: 6px;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+        }
+        
+        .warning {
+            background: rgba(55, 65, 81, 0.7);
+            border-left: 3px solid #f59e0b;
+            padding: 16px;
+            border-radius: 0 10px 10px 0;
+            margin: 22px 0;
+            color: #fbbf24;
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+        
+        .warning i {
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            
+            .controls-container {
+                width: 100%;
+                position: relative;
+                max-height: none;
+                margin-top: 25px;
+            }
+            
+            .position-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .shape-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .upload-text {
+                font-size: 1.35rem;
+            }
+            
+            .controls-container, .preview-container {
+                padding: 20px;
+            }
+            
+            .browse-btn, .export-btn, .download-link {
+                padding: 13px 32px;
+                font-size: 1.05rem;
+            }
+            
+            .export-btn i, .browse-btn i, .download-link i {
+                font-size: 1.25rem;
+            }
+        }
+        
+        /* Processing overlay */
+        .processing-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 600;
+            z-index: 30;
+            border-radius: 16px;
+            display: none;
+        }
+        
+        .processing-subtext {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(16, 185, 129, 0.3);
+            border-top: 5px solid #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 25px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status-success {
+            color: #4ade80 !important;
+        }
+        
+        .status-error {
+            color: #f87171 !important;
+        }
+        
+        .status-warning {
+            color: #fbbf24 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-video"></i> Blob Tracker Studio</h1>
+            <p class="subtitle">Professional real-time blob tracking with perfect aspect ratio preservation and full audio support. Edit live, then export your creation with one click.</p>
+            <div class="pro-badge"><i class="fas fa-check-circle"></i> VP8 CODEC • ALL BROWSERS • ZERO LAG • ONE-CLICK EXPORT</div>
+        </header>
+        
+        <div class="main-layout">
+            <div class="preview-container">
+                <div class="preview-header">
+                    <div class="preview-title">
+                        <i class="fas fa-play-circle"></i> Live Preview
+                    </div>
+                    <div class="blob-count"><i class="fas fa-cube"></i> Blobs: <span id="blobCount">0</span></div>
+                </div>
+                
+                <div class="video-wrapper" id="videoWrapper">
+                    <video id="videoElement" loop playsinline></video>
+                    <canvas id="canvasElement"></canvas>
+                    <div class="processing-overlay" id="processingOverlay">
+                        <div class="spinner"></div>
+                        <div>Processing Your Video</div>
+                        <div class="processing-subtext">Applying effects with perfect quality and original audio</div>
+                    </div>
+                </div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <div class="upload-text">Drag & Drop Your Video Here</div>
+                    <div class="upload-subtext">Supports MP4, WebM, MOV and other common formats</div>
+                    <button class="browse-btn" id="browseBtn">
+                        <i class="fas fa-folder-open"></i> Select Video File
+                    </button>
+                    <input type="file" id="fileInput" class="file-input" accept="video/*">
+                </div>
+                
+                <div class="status-bar">
+                    <div class="status-left">Status: <span id="statusText">Waiting for video</span></div>
+                    <div class="fps-display"><i class="fas fa-tachometer-alt"></i> <span id="fpsCounter">0</span> FPS</div>
+                </div>
+            </div>
+            
+            <div class="controls-container">
+                <div class="controls-header">
+                    <i class="fas fa-sliders-h"></i> Effect Controls
+                </div>
+                
+                <div class="control-section">
+                    <div class="section-title">
+                        <i class="fas fa-search"></i> Detection
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Sensitivity</span>
+                            <span class="slider-value" id="sensitivityValue">65</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="65" class="slider" id="sensitivitySlider">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Min Blob Size</span>
+                            <span class="slider-value" id="minSizeValue">150</span>
+                        </div>
+                        <input type="range" min="10" max="1000" value="150" class="slider" id="minSizeSlider">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Max Blob Size</span>
+                            <span class="slider-value" id="maxSizeValue">8000</span>
+                        </div>
+                        <input type="range" min="100" max="20000" value="8000" class="slider" id="maxSizeSlider">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>History Frames</span>
+                            <span class="slider-value" id="historyValue">3</span>
+                        </div>
+                        <input type="range" min="1" max="10" value="3" class="slider" id="historySlider">
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <div class="section-title">
+                        <i class="fas fa-palette"></i> Appearance
+                    </div>
+                    
+                    <div class="color-control">
+                        <div class="color-label">Blob Color</div>
+                        <div class="color-picker">
+                            <div class="color-preview" id="colorPreview"></div>
+                            <input type="color" id="blobColor" value="#8b5cf6">
+                        </div>
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Outline Width</span>
+                            <span class="slider-value" id="outlineValue">3</span>
+                        </div>
+                        <input type="range" min="1" max="10" value="3" class="slider" id="outlineSlider">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Fill Opacity</span>
+                            <span class="slider-value" id="fillValue">30%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="30" class="slider" id="fillSlider">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showCenters" class="checkbox" checked>
+                        <label for="showCenters">Show center points</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showTrails" class="checkbox">
+                        <label for="showTrails">Show motion trails</label>
+                    </div>
+                    
+                    <div class="section-title" style="margin-top: 18px; margin-bottom: 14px; font-size: 1.25rem;">
+                        <i class="fas fa-shapes"></i> Blob Shape
+                    </div>
+                    
+                    <div class="shape-selector">
+                        <div class="shape-option active" data-shape="rect">
+                            <div class="shape-preview">■</div>
+                            <div>Rectangle</div>
+                        </div>
+                        <div class="shape-option" data-shape="circle">
+                            <div class="shape-preview">●</div>
+                            <div>Circle</div>
+                        </div>
+                        <div class="shape-option" data-shape="ellipse">
+                            <div class="shape-preview">⬭</div>
+                            <div>Ellipse</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <div class="section-title">
+                        <i class="fas fa-link"></i> Connections
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="connectBlobs" class="checkbox" checked>
+                        <label for="connectBlobs">Connect blobs with lines</label>
+                    </div>
+                    
+                    <div class="color-control">
+                        <div class="color-label">Line Color</div>
+                        <div class="color-picker">
+                            <div class="color-preview" id="lineColorPreview"></div>
+                            <input type="color" id="lineColor" value="#38bdf8">
+                        </div>
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Line Thickness</span>
+                            <span class="slider-value" id="lineThicknessValue">2</span>
+                        </div>
+                        <input type="range" min="1" max="10" value="2" class="slider" id="lineThicknessSlider">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Line Opacity</span>
+                            <span class="slider-value" id="lineOpacityValue">70%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="70" class="slider" id="lineOpacitySlider">
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <div class="section-title">
+                        <i class="fas fa-font"></i> Text Overlay
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showText" class="checkbox" checked>
+                        <label for="showText">Show text overlay</label>
+                    </div>
+                    
+                    <input type="text" class="text-input" id="textInput" value="BLOB TRACKER PRO" placeholder="Enter your text...">
+                    
+                    <div class="color-control">
+                        <div class="color-label">Text Color</div>
+                        <div class="color-picker">
+                            <div class="color-preview" id="textColorPreview"></div>
+                            <input type="color" id="textColor" value="#ffffff">
+                        </div>
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Font Size</span>
+                            <span class="slider-value" id="fontSizeValue">42px</span>
+                        </div>
+                        <input type="range" min="12" max="100" value="42" class="slider" id="fontSizeSlider">
+                    </div>
+                    
+                    <div class="position-grid">
+                        <div class="position-control">
+                            <div class="slider-label">
+                                <span>X Position</span>
+                                <span class="slider-value" id="textXValue">50%</span>
+                            </div>
+                            <input type="range" min="0" max="100" value="50" class="slider" id="textXSlider">
+                        </div>
+                        <div class="position-control">
+                            <div class="slider-label">
+                                <span>Y Position</span>
+                                <span class="slider-value" id="textYValue">85%</span>
+                            </div>
+                            <input type="range" min="0" max="100" value="85" class="slider" id="textYSlider">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="export-section">
+            <div class="export-title">
+                <i class="fas fa-download"></i> Export Your Video
+            </div>
+            <p class="export-desc">Click the button below to export your video with all effects applied. Your video will maintain its <strong>original aspect ratio</strong> and include <strong>full audio</strong><span class="success-badge"><i class="fas fa-music"></i> AUDIO PRESERVED</span>. Processing time depends on video length.</p>
+            
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+            </div>
+            
+            <div class="export-container">
+                <button class="export-btn" id="exportBtn" disabled>
+                    <i class="fas fa-cloud-download-alt"></i> Export Video with Effects
+                </button>
+            </div>
+            
+            <div class="download-section">
+                <div class="download-title">Your processed video will be ready here:</div>
+                <button class="download-link" id="downloadLink" disabled>
+                    <i class="fas fa-download"></i> Download Processed Video
+                </button>
+            </div>
+            
+            <div class="warning">
+                <i class="fas fa-info-circle"></i> For best results, use videos under 45 seconds. Processing a 30-second video typically takes 45-60 seconds. Please keep this tab active and visible during processing.
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-lightbulb"></i> How It Works</h3>
+            <ul>
+                <li><strong>Upload your video</strong> by dragging & dropping or clicking the upload button</li>
+                <li><strong>Watch the live preview</strong> - effects apply instantly as you adjust settings (no start button needed)</li>
+                <li><strong>Perfect aspect ratio</strong> - your video maintains its original dimensions without stretching or distortion</li>
+                <li><strong>Full audio playback</strong> during preview - hear your original audio while effects are applied</li>
+                <li><strong>One-click export</strong> - click "Export Video" and wait for processing to complete (progress bar shows status)</li>
+                <li><strong>Instant download</strong> - when processing finishes, click the green download button to save your video</li>
+                <li>Exported videos are in WebM format with VP8 codec (plays in all modern browsers and video players)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const fileInput = document.getElementById('fileInput');
+        const browseBtn = document.getElementById('browseBtn');
+        const uploadArea = document.getElementById('uploadArea');
+        const videoElement = document.getElementById('videoElement');
+        const canvasElement = document.getElementById('canvasElement');
+        const ctx = canvasElement.getContext('2d', { alpha: false });
+        const videoWrapper = document.getElementById('videoWrapper');
+        const processingOverlay = document.getElementById('processingOverlay');
+        const statusText = document.getElementById('statusText');
+        const blobCountElement = document.getElementById('blobCount');
+        const fpsCounter = document.getElementById('fpsCounter');
+        const exportBtn = document.getElementById('exportBtn');
+        const downloadLink = document.getElementById('downloadLink');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressText = document.getElementById('progressText');
+        
+        // Control elements
+        const sensitivitySlider = document.getElementById('sensitivitySlider');
+        const minSizeSlider = document.getElementById('minSizeSlider');
+        const maxSizeSlider = document.getElementById('maxSizeSlider');
+        const historySlider = document.getElementById('historySlider');
+        const blobColor = document.getElementById('blobColor');
+        const outlineSlider = document.getElementById('outlineSlider');
+        const fillSlider = document.getElementById('fillSlider');
+        const showCenters = document.getElementById('showCenters');
+        const showTrails = document.getElementById('showTrails');
+        const shapeOptions = document.querySelectorAll('.shape-option');
+        const connectBlobs = document.getElementById('connectBlobs');
+        const lineColor = document.getElementById('lineColor');
+        const lineThicknessSlider = document.getElementById('lineThicknessSlider');
+        const lineOpacitySlider = document.getElementById('lineOpacitySlider');
+        const showText = document.getElementById('showText');
+        const textInput = document.getElementById('textInput');
+        const textColor = document.getElementById('textColor');
+        const fontSizeSlider = document.getElementById('fontSizeSlider');
+        const textXSlider = document.getElementById('textXSlider');
+        const textYSlider = document.getElementById('textYSlider');
+        
+        // Value displays
+        const sensitivityValue = document.getElementById('sensitivityValue');
+        const minSizeValue = document.getElementById('minSizeValue');
+        const maxSizeValue = document.getElementById('maxSizeValue');
+        const historyValue = document.getElementById('historyValue');
+        const outlineValue = document.getElementById('outlineValue');
+        const fillValue = document.getElementById('fillValue');
+        const lineThicknessValue = document.getElementById('lineThicknessValue');
+        const lineOpacityValue = document.getElementById('lineOpacityValue');
+        const fontSizeValue = document.getElementById('fontSizeValue');
+        const textXValue = document.getElementById('textXValue');
+        const textYValue = document.getElementById('textYValue');
+        
+        // Color previews
+        const colorPreview = document.getElementById('colorPreview');
+        const lineColorPreview = document.getElementById('lineColorPreview');
+        const textColorPreview = document.getElementById('textColorPreview');
+        
+        // State variables
+        let isProcessing = false;
+        let animationId = null;
+        let previousFrames = [];
+        let blobHistory = [];
+        let currentBlobShape = 'rect';
+        let lastFrameTime = 0;
+        let frameCount = 0;
+        let fps = 0;
+        let videoAspectRatio = 16/9;
+        let originalVideoWidth = 1280;
+        let originalVideoHeight = 720;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isExporting = false;
+        let startTime = 0;
+        let exportFrameCount = 0;
+        let totalFrames = 0;
+        let audioContext = null;
+        let audioSource = null;
+        let audioDestination = null;
+        let audioStream = null;
+        let stream = null;
+        
+        // Parameters object
+        const params = {
+            sensitivity: 65,
+            minSize: 150,
+            maxSize: 8000,
+            history: 3,
+            blobColor: '#8b5cf6',
+            outline: 3,
+            fillOpacity: 0.3,
+            showCenters: true,
+            showTrails: false,
+            connectBlobs: true,
+            lineColor: '#38bdf8',
+            lineThickness: 2,
+            lineOpacity: 0.7,
+            showText: true,
+            text: 'BLOB TRACKER PRO',
+            textColor: '#ffffff',
+            fontSize: 42,
+            textX: 50,
+            textY: 85
+        };
+        
+        // Initialize color previews
+        colorPreview.style.backgroundColor = params.blobColor;
+        lineColorPreview.style.backgroundColor = params.lineColor;
+        textColorPreview.style.backgroundColor = params.textColor;
+        
+        // Event Listeners
+        browseBtn.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(139, 92, 246, 0.8)';
+            uploadArea.style.backgroundColor = 'rgba(100, 70, 255, 0.1)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '';
+            uploadArea.style.backgroundColor = '';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '';
+            uploadArea.style.backgroundColor = '';
+            
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        exportBtn.addEventListener('click', startExport);
+        downloadLink.addEventListener('click', () => {
+            if (downloadLink.href) {
+                // Force download
+                const a = document.createElement('a');
+                a.href = downloadLink.href;
+                a.download = downloadLink.download;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        });
+        
+        // Slider event listeners
+        sensitivitySlider.addEventListener('input', (e) => {
+            params.sensitivity = parseInt(e.target.value);
+            sensitivityValue.textContent = params.sensitivity;
+            if (!isExporting) drawFrame();
+        });
+        
+        minSizeSlider.addEventListener('input', (e) => {
+            params.minSize = parseInt(e.target.value);
+            minSizeValue.textContent = params.minSize;
+            if (!isExporting) drawFrame();
+        });
+        
+        maxSizeSlider.addEventListener('input', (e) => {
+            params.maxSize = parseInt(e.target.value);
+            maxSizeValue.textContent = params.maxSize;
+            if (!isExporting) drawFrame();
+        });
+        
+        historySlider.addEventListener('input', (e) => {
+            params.history = parseInt(e.target.value);
+            historyValue.textContent = params.history;
+            previousFrames = []; // Reset history
+            if (!isExporting) drawFrame();
+        });
+        
+        blobColor.addEventListener('input', (e) => {
+            params.blobColor = e.target.value;
+            colorPreview.style.backgroundColor = params.blobColor;
+            if (!isExporting) drawFrame();
+        });
+        
+        outlineSlider.addEventListener('input', (e) => {
+            params.outline = parseInt(e.target.value);
+            outlineValue.textContent = params.outline;
+            if (!isExporting) drawFrame();
+        });
+        
+        fillSlider.addEventListener('input', (e) => {
+            params.fillOpacity = parseInt(e.target.value) / 100;
+            fillValue.textContent = `${e.target.value}%`;
+            if (!isExporting) drawFrame();
+        });
+        
+        showCenters.addEventListener('change', (e) => {
+            params.showCenters = e.target.checked;
+            if (!isExporting) drawFrame();
+        });
+        
+        showTrails.addEventListener('change', (e) => {
+            params.showTrails = e.target.checked;
+            if (!params.showTrails) blobHistory = [];
+            if (!isExporting) drawFrame();
+        });
+        
+        connectBlobs.addEventListener('change', (e) => {
+            params.connectBlobs = e.target.checked;
+            if (!isExporting) drawFrame();
+        });
+        
+        lineColor.addEventListener('input', (e) => {
+            params.lineColor = e.target.value;
+            lineColorPreview.style.backgroundColor = params.lineColor;
+            if (!isExporting) drawFrame();
+        });
+        
+        lineThicknessSlider.addEventListener('input', (e) => {
+            params.lineThickness = parseInt(e.target.value);
+            lineThicknessValue.textContent = params.lineThickness;
+            if (!isExporting) drawFrame();
+        });
+        
+        lineOpacitySlider.addEventListener('input', (e) => {
+            params.lineOpacity = parseInt(e.target.value) / 100;
+            lineOpacityValue.textContent = `${e.target.value}%`;
+            if (!isExporting) drawFrame();
+        });
+        
+        showText.addEventListener('change', (e) => {
+            params.showText = e.target.checked;
+            if (!isExporting) drawFrame();
+        });
+        
+        textInput.addEventListener('input', (e) => {
+            params.text = e.target.value;
+            if (!isExporting) drawFrame();
+        });
+        
+        textColor.addEventListener('input', (e) => {
+            params.textColor = e.target.value;
+            textColorPreview.style.backgroundColor = params.textColor;
+            if (!isExporting) drawFrame();
+        });
+        
+        fontSizeSlider.addEventListener('input', (e) => {
+            params.fontSize = parseInt(e.target.value);
+            fontSizeValue.textContent = `${params.fontSize}px`;
+            if (!isExporting) drawFrame();
+        });
+        
+        textXSlider.addEventListener('input', (e) => {
+            params.textX = parseInt(e.target.value);
+            textXValue.textContent = `${params.textX}%`;
+            if (!isExporting) drawFrame();
+        });
+        
+        textYSlider.addEventListener('input', (e) => {
+            params.textY = parseInt(e.target.value);
+            textYValue.textContent = `${params.textY}%`;
+            if (!isExporting) drawFrame();
+        });
+        
+        // Shape selection
+        shapeOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                shapeOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                currentBlobShape = option.dataset.shape;
+                if (!isExporting) drawFrame();
+            });
+        });
+        
+        // Initialize
+        function init() {
+            // Set initial values
+            sensitivityValue.textContent = params.sensitivity;
+            minSizeValue.textContent = params.minSize;
+            maxSizeValue.textContent = params.maxSize;
+            historyValue.textContent = params.history;
+            outlineValue.textContent = params.outline;
+            fillValue.textContent = `${fillSlider.value}%`;
+            lineThicknessValue.textContent = params.lineThickness;
+            lineOpacityValue.textContent = `${lineOpacitySlider.value}%`;
+            fontSizeValue.textContent = `${params.fontSize}px`;
+            textXValue.textContent = `${params.textX}%`;
+            textYValue.textContent = `${params.textY}%`;
+            
+            // Hide canvas initially
+            canvasElement.style.display = 'none';
+            
+            // Set up video events
+            videoElement.addEventListener('play', startProcessing);
+            videoElement.addEventListener('pause', stopProcessing);
+            videoElement.addEventListener('loadedmetadata', setupVideoDimensions);
+            videoElement.addEventListener('ended', handleVideoEnd);
+            
+            // Set canvas quality
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            
+            // Hide download button initially
+            downloadLink.classList.remove('visible');
+            
+            // Set status
+            statusText.textContent = 'Ready for video upload';
+            statusText.className = ''; // Clear any status classes
+        }
+        
+        // Setup video dimensions and aspect ratio
+        function setupVideoDimensions() {
+            // Store original dimensions and aspect ratio
+            originalVideoWidth = videoElement.videoWidth || 1280;
+            originalVideoHeight = videoElement.videoHeight || 720;
+            videoAspectRatio = originalVideoWidth / originalVideoHeight;
+            
+            // Set canvas dimensions to match video
+            canvasElement.width = originalVideoWidth;
+            canvasElement.height = originalVideoHeight;
+            
+            // Update wrapper padding to maintain aspect ratio
+            videoWrapper.style.paddingBottom = `${(1 / videoAspectRatio) * 100}%`;
+            
+            // Show canvas, hide upload area
+            canvasElement.style.display = 'block';
+            uploadArea.style.display = 'none';
+            
+            // Start playing
+            videoElement.volume = 0.7; // Set reasonable volume
+            videoElement.play().catch(e => {
+                console.log("Autoplay prevented - user interaction needed");
+                statusText.textContent = 'Click the video to start playback';
+                statusText.className = 'status-warning';
+            });
+            
+            statusText.textContent = 'Ready - adjust settings to customize effects';
+            statusText.className = '';
+            exportBtn.disabled = false;
+            
+            // Reset blob counter
+            blobCountElement.textContent = '0';
+        }
+        
+        // Handle file selection
+        function handleFile(file) {
+            if (!file.type.startsWith('video/')) {
+                statusText.textContent = '❌ Invalid file type - please select a video';
+                statusText.className = 'status-error';
+                return;
+            }
+            
+            // Reset state
+            stopProcessing();
+            previousFrames = [];
+            blobHistory = [];
+            
+            // Show processing overlay during load
+            processingOverlay.style.display = 'flex';
+            statusText.textContent = 'Loading video...';
+            statusText.className = '';
+            
+            // Load video
+            const url = URL.createObjectURL(file);
+            videoElement.src = url;
+            videoElement.load();
+            
+            // Hide overlay when metadata loads
+            videoElement.onloadedmetadata = () => {
+                processingOverlay.style.display = 'none';
+            };
+            
+            // Handle load errors
+            videoElement.onerror = () => {
+                processingOverlay.style.display = 'none';
+                statusText.textContent = '❌ Error loading video - try a different file';
+                statusText.className = 'status-error';
+                uploadArea.style.display = 'flex';
+                canvasElement.style.display = 'none';
+            };
+        }
+        
+        // Start processing video frames
+        function startProcessing() {
+            if (isProcessing || isExporting) return;
+            
+            isProcessing = true;
+            previousFrames = [];
+            blobHistory = [];
+            lastFrameTime = performance.now();
+            frameCount = 0;
+            
+            // Start animation loop
+            animate();
+        }
+        
+        // Stop processing video frames
+        function stopProcessing() {
+            isProcessing = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+        
+        // Handle video end
+        function handleVideoEnd() {
+            if (!isExporting) {
+                videoElement.currentTime = 0;
+                videoElement.play();
+            }
+        }
+        
+        // Animation loop for live preview
+        function animate() {
+            if (!isProcessing || videoElement.paused || videoElement.ended || isExporting) {
+                isProcessing = false;
+                return;
+            }
+            
+            // Calculate FPS
+            frameCount++;
+            const now = performance.now();
+            if (now - lastFrameTime >= 1000) {
+                fps = Math.round((frameCount * 1000) / (now - lastFrameTime));
+                fpsCounter.textContent = fps;
+                frameCount = 0;
+                lastFrameTime = now;
+            }
+            
+            // Process and draw current frame
+            drawFrame();
+            
+            // Continue animation loop
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // Draw current frame with effects
+        function drawFrame() {
+            if (!videoElement.videoWidth || !videoElement.videoHeight || videoElement.paused) return;
+            
+            // Draw video frame to canvas
+            ctx.drawImage(videoElement, 0, 0, canvasElement.width, canvasElement.height);
+            
+            // Process frame for blob detection
+            processFrame();
+        }
+        
+        // Process single frame for blob detection
+        function processFrame() {
+            // Get image data
+            const imageData = ctx.getImageData(0, 0, canvasElement.width, canvasElement.height);
+            const data = imageData.data;
+            
+            // Create grayscale version
+            const grayData = new Uint8ClampedArray(data.length / 4);
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                grayData[i / 4] = 0.299 * r + 0.587 * g + 0.114 * b;
+            }
+            
+            // Add to frame history
+            previousFrames.push(grayData);
+            if (previousFrames.length > params.history) {
+                previousFrames.shift();
+            }
+            
+            // Only process if we have enough frames
+            if (previousFrames.length >= params.history) {
+                // Calculate average of previous frames
+                const avgFrame = new Uint8ClampedArray(grayData.length);
+                for (let i = 0; i < grayData.length; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < previousFrames.length - 1; j++) {
+                        sum += previousFrames[j][i];
+                    }
+                    avgFrame[i] = sum / (previousFrames.length - 1);
+                }
+                
+                // Find differences
+                const diffData = new Uint8ClampedArray(grayData.length);
+                const threshold = 255 - params.sensitivity * 2.3;
+                
+                for (let i = 0; i < grayData.length; i++) {
+                    const diff = Math.abs(grayData[i] - avgFrame[i]);
+                    diffData[i] = diff > threshold ? 255 : 0;
+                }
+                
+                // Find blobs
+                const blobs = findBlobs(diffData, canvasElement.width, canvasElement.height);
+                blobCountElement.textContent = blobs.length;
+                
+                // Update blob history for trails
+                if (params.showTrails) {
+                    blobHistory.push(blobs);
+                    if (blobHistory.length > 5) {
+                        blobHistory.shift();
+                    }
+                } else {
+                    blobHistory = [blobs];
+                }
+                
+                // Draw effects
+                drawEffects(blobs);
+            }
+        }
+        
+        // Draw all effects on canvas
+        function drawEffects(blobs) {
+            // Clear canvas and redraw video frame
+            ctx.drawImage(videoElement, 0, 0, canvasElement.width, canvasElement.height);
+            
+            // Draw text overlay first (behind blobs)
+            if (params.showText && params.text.trim() !== '') {
+                ctx.font = `bold ${params.fontSize}px Arial, sans-serif`;
+                ctx.fillStyle = params.textColor;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const x = (params.textX / 100) * canvasElement.width;
+                const y = (params.textY / 100) * canvasElement.height;
+                
+                // Text shadow for better visibility
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetX = 3;
+                ctx.shadowOffsetY = 3;
+                
+                ctx.fillText(params.text, x, y);
+                
+                // Reset shadow
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+            }
+            
+            // Draw blob trails if enabled
+            if (params.showTrails && blobHistory.length > 1) {
+                for (let i = 0; i < blobHistory.length - 1; i++) {
+                    const alpha = (i + 1) / blobHistory.length * 0.5;
+                    drawBlobs(blobHistory[i], alpha);
+                }
+            }
+            
+            // Draw current blobs
+            drawBlobs(blobs, 1.0);
+            
+            // Draw lines connecting blobs
+            if (params.connectBlobs && blobs.length > 1) {
+                drawConnectingLines(blobs);
+            }
+        }
+        
+        // Draw blobs on canvas with specified opacity
+        function drawBlobs(blobs, opacity = 1.0) {
+            for (const blob of blobs) {
+                // Set styles
+                ctx.strokeStyle = params.blobColor;
+                ctx.lineWidth = params.outline;
+                ctx.fillStyle = params.blobColor + Math.floor(opacity * params.fillOpacity * 255).toString(16).padStart(2, '0');
+                
+                // Draw based on selected shape
+                switch (currentBlobShape) {
+                    case 'rect':
+                        ctx.beginPath();
+                        ctx.rect(
+                            blob.boundingBox.x,
+                            blob.boundingBox.y,
+                            blob.boundingBox.width,
+                            blob.boundingBox.height
+                        );
+                        ctx.fill();
+                        ctx.stroke();
+                        break;
+                        
+                    case 'circle':
+                        const radius = Math.max(blob.boundingBox.width, blob.boundingBox.height) / 2.5;
+                        ctx.beginPath();
+                        ctx.arc(blob.centroid.x, blob.centroid.y, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        break;
+                        
+                    case 'ellipse':
+                        ctx.beginPath();
+                        ctx.ellipse(
+                            blob.centroid.x,
+                            blob.centroid.y,
+                            blob.boundingBox.width / 2.2,
+                            blob.boundingBox.height / 2.2,
+                            0,
+                            0,
+                            Math.PI * 2
+                        );
+                        ctx.fill();
+                        ctx.stroke();
+                        break;
+                }
+                
+                // Draw centroid
+                if (params.showCenters) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(blob.centroid.x, blob.centroid.y, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = params.blobColor;
+                    ctx.beginPath();
+                    ctx.arc(blob.centroid.x, blob.centroid.y, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+        
+        // Draw lines connecting blob centroids
+        function drawConnectingLines(blobs) {
+            ctx.strokeStyle = params.lineColor + Math.floor(params.lineOpacity * 255).toString(16).padStart(2, '0');
+            ctx.lineWidth = params.lineThickness;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Draw lines between all blobs (complete graph)
+            for (let i = 0; i < blobs.length; i++) {
+                for (let j = i + 1; j < blobs.length; j++) {
+                    ctx.beginPath();
+                    ctx.moveTo(blobs[i].centroid.x, blobs[i].centroid.y);
+                    ctx.lineTo(blobs[j].centroid.x, blobs[j].centroid.y);
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        // Find connected components (blobs) in binary image
+        function findBlobs(binaryData, width, height) {
+            const visited = new Array(binaryData.length).fill(false);
+            const blobs = [];
+            
+            // Limit processing to prevent lag on large videos
+            const step = Math.max(1, Math.floor(width * height / 50000));
+            
+            for (let y = 0; y < height; y += step) {
+                for (let x = 0; x < width; x += step) {
+                    const index = y * width + x;
+                    
+                    if (binaryData[index] === 255 && !visited[index]) {
+                        // Found a new blob, perform flood fill
+                        const blob = floodFill(binaryData, visited, x, y, width, height, step);
+                        
+                        // Check if blob size is within range
+                        if (blob.pixels.length >= params.minSize && 
+                            blob.pixels.length <= params.maxSize) {
+                            blobs.push(blob);
+                        }
+                    }
+                }
+            }
+            
+            return blobs;
+        }
+        
+        // Flood fill algorithm to find connected pixels
+        function floodFill(binaryData, visited, startX, startY, width, height, step) {
+            const stack = [{x: startX, y: startY}];
+            const pixels = [];
+            let minX = startX, minY = startY, maxX = startX, maxY = startY;
+            
+            while (stack.length > 0) {
+                const {x, y} = stack.pop();
+                const index = y * width + x;
+                
+                if (x < 0 || x >= width || y < 0 || y >= height || 
+                    visited[index] || binaryData[index] !== 255) {
+                    continue;
+                }
+                
+                visited[index] = true;
+                pixels.push({x, y});
+                
+                // Update bounding box
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
+                
+                // Add neighbors to stack (4-direction for performance)
+                if (x + step < width) stack.push({x: x + step, y});
+                if (x - step >= 0) stack.push({x: x - step, y});
+                if (y + step < height) stack.push({x, y: y + step});
+                if (y - step >= 0) stack.push({x, y: y - step});
+            }
+            
+            // Calculate centroid
+            let sumX = 0, sumY = 0;
+            for (const pixel of pixels) {
+                sumX += pixel.x;
+                sumY += pixel.y;
+            }
+            
+            return {
+                pixels,
+                centroid: {
+                    x: pixels.length > 0 ? sumX / pixels.length : startX,
+                    y: pixels.length > 0 ? sumY / pixels.length : startY
+                },
+                boundingBox: {
+                    x: minX,
+                    y: minY,
+                    width: maxX - minX + 1,
+                    height: maxY - minY + 1
+                }
+            };
+        }
+        
+        // Start export process
+        function startExport() {
+            if (!videoElement.src || isExporting) return;
+            
+            // Show processing overlay
+            processingOverlay.style.display = 'flex';
+            processingOverlay.querySelector('.processing-subtext').textContent = 'Preparing export with effects and audio...';
+            exportBtn.disabled = true;
+            exportBtn.classList.add('processing');
+            exportBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing Video (Do Not Close Tab)`;
+            progressContainer.style.display = 'block';
+            statusText.textContent = 'Export in progress... keep this tab active and visible';
+            statusText.className = 'status-warning';
+            isExporting = true;
+            
+            // Stop live preview processing
+            stopProcessing();
+            
+            // Reset video to start
+            videoElement.pause();
+            videoElement.currentTime = 0;
+            
+            // Setup audio processing
+            setupAudioProcessing().then(() => {
+                startRecording();
+            }).catch(error => {
+                console.error('Audio setup failed:', error);
+                statusText.textContent = 'Warning: Audio not available. Video will export without sound.';
+                statusText.className = 'status-warning';
+                startRecording();
+            });
+        }
+        
+        // Setup audio processing
+        async function setupAudioProcessing() {
+            try {
+                // Create audio context
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Create media element source from original video
+                audioSource = audioContext.createMediaElementSource(videoElement);
+                
+                // Create destination for recording
+                audioDestination = audioContext.createMediaStreamDestination();
+                
+                // Connect source to destination
+                audioSource.connect(audioDestination);
+                audioSource.connect(audioContext.destination); // For monitoring
+                
+                // Get audio stream
+                audioStream = audioDestination.stream;
+                
+                return Promise.resolve();
+            } catch (e) {
+                console.error('Audio setup error:', e);
+                return Promise.reject(e);
+            }
+        }
+        
+        // Start recording the processed video
+        function startRecording() {
+            try {
+                // Get canvas stream at 25 FPS
+                const canvasStream = canvasElement.captureStream(25);
+                
+                // Combine with audio if available
+                let combinedStream;
+                if (audioStream && audioStream.getAudioTracks().length > 0) {
+                    const videoTrack = canvasStream.getVideoTracks()[0];
+                    const audioTrack = audioStream.getAudioTracks()[0].clone();
+                    combinedStream = new MediaStream([videoTrack, audioTrack]);
+                } else {
+                    combinedStream = canvasStream;
+                }
+                
+                // Always use VP8 codec for maximum compatibility
+                const mimeType = 'video/webm;codecs=vp8,opus';
+                mediaRecorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 });
+                
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = finalizeExport;
+                mediaRecorder.onerror = handleExportError;
+                
+                // Start recording
+                recordedChunks = [];
+                mediaRecorder.start();
+                
+                // Start playback for recording
+                videoElement.muted = false; // Ensure audio plays for capture
+                videoElement.volume = 0; // Mute output to avoid echo but keep audio stream
+                
+                // Calculate total frames for progress
+                totalFrames = Math.floor(videoElement.duration * 25);
+                exportFrameCount = 0;
+                startTime = Date.now();
+                
+                // Start video playback
+                videoElement.play().then(() => {
+                    // Start progress monitoring
+                    updateProgress();
+                }).catch(e => {
+                    console.error('Playback failed during export:', e);
+                    handleExportError();
+                });
+                
+            } catch (e) {
+                console.error('Recording setup failed:', e);
+                handleExportError();
+            }
+        }
+        
+        // Update progress during export
+        function updateProgress() {
+            if (!isExporting) return;
+            
+            exportFrameCount++;
+            const progress = Math.min((exportFrameCount / totalFrames) * 100, 99.9);
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${Math.round(progress)}%`;
+            
+            // Update status with time estimate after first second
+            if (exportFrameCount > 25) {
+                const elapsed = (Date.now() - startTime) / 1000;
+                const fps = exportFrameCount / elapsed;
+                const remainingFrames = totalFrames - exportFrameCount;
+                const remainingSeconds = Math.ceil(remainingFrames / fps);
+                
+                if (remainingSeconds > 5) {
+                    statusText.textContent = `Processing... approximately ${remainingSeconds} seconds remaining`;
+                }
+            }
+            
+            if (videoElement.currentTime < videoElement.duration) {
+                requestAnimationFrame(updateProgress);
+            } else {
+                // Ensure we stop after video ends
+                setTimeout(() => {
+                    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                        mediaRecorder.stop();
+                    }
+                }, 500);
+            }
+        }
+        
+        // Finalize export and provide download
+        function finalizeExport() {
+            // Create blob and URL
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            
+            // Setup download
+            downloadLink.href = url;
+            downloadLink.download = `blob-tracker-${new Date().toISOString().replace(/[:.]/g, '-')}.webm`;
+            downloadLink.disabled = false;
+            downloadLink.classList.add('visible');
+            
+            // Reset UI
+            processingOverlay.style.display = 'none';
+            exportBtn.classList.remove('processing');
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = `<i class="fas fa-cloud-download-alt"></i> Export Video with Effects`;
+            progressContainer.style.display = 'none';
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+            statusText.textContent = '✅ Export complete! Click the green download button below to save your video.';
+            statusText.className = 'status-success';
+            
+            // Cleanup
+            cleanupExportResources();
+            isExporting = false;
+            
+            // Auto-play original video
+            videoElement.volume = 0.7;
+            videoElement.currentTime = 0;
+            videoElement.play().catch(e => console.log('Autoplay prevented after export'));
+            
+            // Restart live preview processing
+            setTimeout(startProcessing, 1000);
+        }
+        
+        // Handle export errors
+        function handleExportError(e) {
+            console.error('Export error:', e);
+            processingOverlay.style.display = 'none';
+            exportBtn.classList.remove('processing');
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = `<i class="fas fa-cloud-download-alt"></i> Export Video with Effects`;
+            progressContainer.style.display = 'none';
+            statusText.textContent = '❌ Export failed. Try a shorter video or refresh the page.';
+            statusText.className = 'status-error';
+            
+            cleanupExportResources();
+            isExporting = false;
+            
+            // Restart live preview
+            videoElement.volume = 0.7;
+            setTimeout(() => {
+                videoElement.play().catch(e => console.log('Autoplay prevented after error'));
+                startProcessing();
+            }, 500);
+        }
+        
+        // Cleanup export resources
+        function cleanupExportResources() {
+            if (audioContext) {
+                try {
+                    audioSource.disconnect();
+                    audioContext.close();
+                } catch (e) {
+                    console.log('Audio context cleanup error:', e);
+                }
+                audioContext = null;
+                audioSource = null;
+                audioDestination = null;
+            }
+            
+            if (mediaRecorder) {
+                try {
+                    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                } catch (e) {
+                    console.log('Error stopping tracks:', e);
+                }
+                mediaRecorder = null;
+            }
+            
+            if (audioStream) {
+                audioStream.getTracks().forEach(track => track.stop());
+                audioStream = null;
+            }
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
